@@ -1,14 +1,24 @@
 from flask import Flask, render_template, request
 import pickle
 import numpy as np
+import pandas as pd
 import os
+import shap
+import matplotlib.pyplot as plt
 
 app = Flask(__name__)
 
 # Loading the saved model and scaler
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # Go up 2 levels
-model_path = os.path.join(BASE_DIR, "model", "final_model.pkl")
-scaler_path = os.path.join(BASE_DIR, "model", "scaler.pkl")
+MODEL_VERSION = "advanced"  # options: "basic", "advanced"
+
+if MODEL_VERSION == "advanced":
+    model_path = os.path.join(BASE_DIR, "model", "final_model_advanced.pkl")
+    scaler_path = os.path.join(BASE_DIR, "model", "scaler_advanced.pkl")
+else:
+    model_path = os.path.join(BASE_DIR, "model", "final_model.pkl")
+    scaler_path = os.path.join(BASE_DIR, "model", "scaler.pkl")
+
 
 with open(model_path, 'rb') as f:
     model = pickle.load(f)
@@ -16,6 +26,10 @@ with open(model_path, 'rb') as f:
 with open(scaler_path, 'rb') as f:
     scaler = pickle.load(f)
 
+
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+with open(os.path.join(BASE_DIR, "model", "feature_cols.pkl"), "rb") as f:
+    feature_cols = pickle.load(f)
 
 # ------------------------
 # Routes
@@ -29,56 +43,170 @@ def index():
 def form():
     return render_template('form.html')
 
+# @app.route('/submit', methods=['POST'])
+# def submit():
+#     try:
+#         # Extracting form data
+#         gender = 1 if request.form['Gender'] == 'Male' else 0
+#         married = 1 if request.form['Married'] == 'Yes' else 0
+#         dependents = request.form['Dependents'].strip()
+#         dependents = 3 if dependents == '3+' else int(dependents)
+#         education = 1 if request.form['Education'] == 'Graduate' else 0
+#         self_employed = 1 if request.form['Self_Employed'] == 'Yes' else 0
+#         applicant_income = float(request.form['ApplicantIncome'])
+#         coapplicant_income = float(request.form['CoapplicantIncome'])
+#         loan_amount = float(request.form['LoanAmount'])
+#         loan_term = float(request.form['Loan_Amount_Term'])
+#         credit_history = float(request.form['Credit_History'])
+
+#         prop_area = request.form['Property_Area']
+#         # One-hot encoding for Property_Area
+#         prop_urban = 1 if prop_area == 'Urban' else 0
+#         prop_semiurban = 1 if prop_area == 'Semiurban' else 0
+#         # If neither, Rural = [0, 0]
+
+#         # Final feature vector (must match training order!)
+#         features = [[
+#             gender, married, dependents, education, self_employed,
+#             applicant_income, coapplicant_income, loan_amount,
+#             loan_term, credit_history,
+#             prop_semiurban, prop_urban
+#         ]]
+
+#         # Scale the features
+#         features_scaled = scaler.transform(features)
+
+#         # Make prediction
+#         prediction = model.predict(features_scaled)[0]
+#         proba = model.predict_proba(features_scaled)[0]
+#         print("Model Prediction:", prediction)
+#         print("Prediction Probabilities:", proba)
+
+#         # Choose response content
+#         if prediction == 1:
+#             return render_template('submit.html', status="Approved")
+#         else:
+#             return render_template('submit.html', status="Rejected")
+
+#     except Exception as e:
+#         print("Error during prediction:", e)
+#         return "Something went wrong during prediction. Please try again."
+
 @app.route('/submit', methods=['POST'])
 def submit():
     try:
-        # Extracting form data
+        # --- Extract and encode features ---
+        # gender = 1 if request.form['Gender'] == 'Male' else 0
+        # married = 1 if request.form['Married'] == 'Yes' else 0
+        # dependents = request.form['Dependents'].strip()
+        # dependents = 3 if dependents == '3+' else int(dependents)
+        # education = 1 if request.form['Education'] == 'Graduate' else 0
+        # Education_Not_Graduate = 1 if request.form['Education'] == 'Not Graduate' else 0
+        # self_employed = 1 if request.form['Self_Employed'] == 'Yes' else 0
+        # applicant_income = float(request.form['ApplicantIncome'])
+        # coapplicant_income = float(request.form['CoapplicantIncome'])
+        # loan_amount = float(request.form['LoanAmount'])
+        # loan_term = float(request.form['Loan_Amount_Term'])
+        # credit_history = float(request.form['Credit_History'])
+        # prop_area = request.form['Property_Area']
+        # prop_urban = 1 if prop_area == 'Urban' else 0
+        # prop_semiurban = 1 if prop_area == 'Semiurban' else 0
+
         gender = 1 if request.form['Gender'] == 'Male' else 0
         married = 1 if request.form['Married'] == 'Yes' else 0
-        dependents = request.form['Dependents'].strip()
-        dependents = 3 if dependents == '3+' else int(dependents)
-        education = 1 if request.form['Education'] == 'Graduate' else 0
         self_employed = 1 if request.form['Self_Employed'] == 'Yes' else 0
+        dependents = 3 if request.form['Dependents'] == '3+' else int(request.form['Dependents'])
         applicant_income = float(request.form['ApplicantIncome'])
         coapplicant_income = float(request.form['CoapplicantIncome'])
         loan_amount = float(request.form['LoanAmount'])
         loan_term = float(request.form['Loan_Amount_Term'])
         credit_history = float(request.form['Credit_History'])
+        Education_Not_Graduate = 1 if request.form['Education'] == 'Not Graduate' else 0
+        prop_semiurban = 1 if request.form['Property_Area'] == 'Semiurban' else 0
+        prop_urban = 1 if request.form['Property_Area'] == 'Urban' else 0
 
-        prop_area = request.form['Property_Area']
-        # One-hot encoding for Property_Area
-        prop_urban = 1 if prop_area == 'Urban' else 0
-        prop_semiurban = 1 if prop_area == 'Semiurban' else 0
-        # If neither, Rural = [0, 0]
+        columns = ['Gender', 'Married', 'Self_Employed','Dependents', 'ApplicantIncome', 'CoapplicantIncome','LoanAmount', 'Loan_Amount_Term', 'Credit_History','Education_Not Graduate','Property_Area_Semiurban', 'Property_Area_Urban']
 
-        # Final feature vector (must match training order!)
+        input_dict = {
+            "Gender": gender,
+            "Married": married,
+            "Self_Employed": self_employed,
+            "Dependents": dependents,
+            "ApplicantIncome": applicant_income,
+            "CoapplicantIncome": coapplicant_income,
+            "LoanAmount": loan_amount,
+            "Loan_Amount_Term": loan_term,
+            "Credit_History": credit_history,
+            "Education_Not Graduate": Education_Not_Graduate,
+            "Property_Area_Semiurban": prop_semiurban,
+            "Property_Area_Urban": prop_urban
+        }
+
         features = [[
-            gender, married, dependents, education, self_employed,
-            applicant_income, coapplicant_income, loan_amount,
-            loan_term, credit_history,
-            prop_semiurban, prop_urban
+            gender, married, dependents, Education_Not_Graduate, self_employed,applicant_income, coapplicant_income,loan_amount,loan_term, credit_history,prop_semiurban, prop_urban
         ]]
 
-        # Scale the features
-        features_scaled = scaler.transform(features)
+        # features_df = pd.DataFrame(features, columns=columns)
+        features_df = pd.DataFrame([[input_dict[col] for col in feature_cols]], columns=feature_cols)
+       
+        features_scaled = scaler.transform(features_df)
+        
 
-        # Make prediction
+        # --- Make prediction ---
         prediction = model.predict(features_scaled)[0]
         proba = model.predict_proba(features_scaled)[0]
-        print("Model Prediction:", prediction)
-        print("Prediction Probabilities:", proba)
+        print("Prediction:", prediction, "Probabilities:", proba)
 
-        # Choose response content
-        if prediction == 1:
-            return render_template('submit.html', status="Approved")
+        # --- Generate SHAP values ---
+        explainer = shap.Explainer(model, features_df)
+        shap_values = explainer(features_df)
+
+        # Save waterfall plot
+        shap_plot_path = os.path.join(app.root_path, "static", "shap_plot.png")
+        plt.figure(figsize=(15, 6))
+        shap.plots.waterfall(shap_values[0], show=False)
+        plt.tight_layout()
+        plt.savefig(shap_plot_path)
+        plt.close()
+
+        # --- Phase 1.2: Probability-based decision messaging ---
+        approval_prob = proba[1]  # Probability of approval
+
+        # Determine main status
+        if approval_prob >= 0.6:
+            status_main = "Approved"
+        elif approval_prob <= 0.4:
+            status_main = "Rejected"
         else:
-            return render_template('submit.html', status="Rejected")
+            status_main = "Review Required"
+
+        # Prepare probability message and color
+        if approval_prob >= 0.6:
+            probability_text = f"Confidence: {approval_prob*100:.1f}%"
+            prob_color = "white"
+            prob_bg = "#28a745"  # green
+        elif approval_prob <= 0.4:
+            probability_text = f"Confidence: {(1-approval_prob)*100:.1f}%"
+            prob_color = "white"
+            prob_bg = "#dc3545"  # red
+        else:
+            probability_text = f"Confidence: {approval_prob*100:.1f}% (Borderline)"
+            prob_color = "white"
+            prob_bg = "#fd7e14"  # orange
+
+        # --- render the submit page ---
+        return render_template(
+            'submit.html',
+            status_main=status_main,
+            probability_text=probability_text,
+            prob_color=prob_color,
+            prob_bg=prob_bg,
+            shap_plot="shap_plot.png"
+        )
 
     except Exception as e:
         print("Error during prediction:", e)
         return "Something went wrong during prediction. Please try again."
-
-
 
 # Run the app (for local dev only)
 if __name__ == '__main__':

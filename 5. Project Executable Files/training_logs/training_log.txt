@@ -1,0 +1,7 @@
+***** Loaded trained model and scaler. *****
+***** Saving global feature importance (bar + beeswarm) *****
+***** Saving plots for borrower_6_approved_p0.96_actual1 *****
+***** Saving plots for borrower_559_denied_p0.01_actual0 *****
+***** Saving plots for borrower_101_denied_p0.04_actual0 *****
+***** Saving plots for borrower_254_approved_p0.81_actual1 *****
+***** Saving plots for borrower_599_denied_p0.18_actual0 *****

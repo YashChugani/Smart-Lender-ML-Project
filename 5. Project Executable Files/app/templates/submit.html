@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <title>Loan Result - Smart Lender</title>
     <link rel="stylesheet" href="../static/styles.css">
 </head>
+
 <body>
 
     <!-- Navbar -->
@@ -18,19 +20,39 @@
     <!-- Result Content -->
     <div class="result-page">
         <div class="result-card">
-            {% if status == "Approved" %}
-                <img src="../static/assets/approved.png" alt="Approved Icon" class="result-icon">
+
+            {% if status_main == "Approved" %}
+                <img src="../static/assets/approved_1.png" alt="Approved Icon" class="result-icon">
                 <h2>Congratulations!</h2>
                 <p>Your loan is <strong>likely to be approved</strong> based on the information provided.</p>
-            {% else %}
+            {% elif status_main == "Rejected" %}
                 <img src="../static/assets/rejected.png" alt="Rejected Icon" class="result-icon">
                 <h2>We're Sorry</h2>
                 <p>Based on your inputs, the system predicts your loan might be <strong>rejected</strong>.</p>
+            {% else %}
+                <img src="../static/assets/review.png" alt="Review Icon" class="result-icon">
+                <h2>Review Required</h2>
+                <p>Your application is borderline. Please review your inputs or contact the bank.</p>
             {% endif %}
 
-            <a href="/" class="btn">Back to Home</a>
+            <!-- Probability Badge -->
+            <div class="probability-badge" style="color: {{ prob_color }}; background-color: {{ prob_bg }};">
+                {{ probability_text }}
+            </div>
+
+            <!-- SHAP Waterfall Plot -->
+            {% if shap_plot %}
+            <div class="shap-section">
+                <h3>Prediction Explanation</h3>
+                <img src="../static/{{ shap_plot }}" alt="SHAP Waterfall Plot" style="max-width:100%;">
+            </div>
+            {% endif %}
+
+            <a href="/" class="btn" style="margin-top:20px;">Back to Home</a>
         </div>
     </div>
+
+
 
     <!-- Footer -->
     <footer>
@@ -38,4 +60,5 @@
     </footer>
 
 </body>
+
 </html>
