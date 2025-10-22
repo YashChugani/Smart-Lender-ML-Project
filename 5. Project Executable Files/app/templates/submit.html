@@ -22,31 +22,38 @@
         <div class="result-card">
 
             {% if status_main == "Approved" %}
-                <img src="../static/assets/approved_1.png" alt="Approved Icon" class="result-icon">
-                <h2>Congratulations!</h2>
-                <p>Your loan is <strong>likely to be approved</strong> based on the information provided.</p>
+            <img src="../static/assets/approved_1.png" alt="Approved Icon" class="result-icon">
+            <h2>Congratulations!</h2>
+            <p>Your loan is <strong>likely to be approved</strong> based on the information provided.</p>
             {% elif status_main == "Rejected" %}
-                <img src="../static/assets/rejected.png" alt="Rejected Icon" class="result-icon">
-                <h2>We're Sorry</h2>
-                <p>Based on your inputs, the system predicts your loan might be <strong>rejected</strong>.</p>
+            <img src="../static/assets/rejected.png" alt="Rejected Icon" class="result-icon">
+            <h2>We're Sorry</h2>
+            <p>Based on your inputs, the system predicts your loan might be <strong>rejected</strong>.</p>
             {% else %}
-                <img src="../static/assets/review.png" alt="Review Icon" class="result-icon">
-                <h2>Review Required</h2>
-                <p>Your application is borderline. Please review your inputs or contact the bank.</p>
+            <img src="../static/assets/review.png" alt="Review Icon" class="result-icon">
+            <h2>Review Required</h2>
+            <p>Your application is borderline. Please review your inputs or contact the bank.</p>
             {% endif %}
 
             <!-- Probability Badge -->
-            <div class="probability-badge" style="color: {{ prob_color }}; background-color: {{ prob_bg }};">
+            <div class="probability-badge" style="color: {{ prob_color}}; background-color: {{ prob_bg }};">
                 {{ probability_text }}
             </div>
 
-            <!-- SHAP Waterfall Plot -->
+            <!-- SHAP Feature Impact Visualization -->
             {% if shap_plot %}
             <div class="shap-section">
-                <h3>Prediction Explanation</h3>
-                <img src="../static/{{ shap_plot }}" alt="SHAP Waterfall Plot" style="max-width:100%;">
+                <h3>Top Factors Influencing Your Result</h3>
+                <img src="../static/{{ shap_plot }}" alt="Feature Impact Bar Chart" class="shap-plot">
+                <p class="explanation-note">
+                    <span style="color:#28a745;font-weight:bold;">Green bars</span> indicate factors that
+                    <strong>increased</strong> your approval chances, while
+                    <span style="color:#dc3545;font-weight:bold;">red bars</span> represent factors that
+                    <strong>reduced</strong> them.
+                </p>
             </div>
             {% endif %}
+
 
             <a href="/" class="btn" style="margin-top:20px;">Back to Home</a>
         </div>

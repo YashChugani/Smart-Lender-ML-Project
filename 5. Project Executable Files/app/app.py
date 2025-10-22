@@ -4,6 +4,8 @@ import numpy as np
 import pandas as pd
 import os
 import shap
+import matplotlib
+matplotlib.use('Agg')  # Use a non-interactive backend
 import matplotlib.pyplot as plt
 
 app = Flask(__name__)
@@ -157,17 +159,74 @@ def submit():
         proba = model.predict_proba(features_scaled)[0]
         print("Prediction:", prediction, "Probabilities:", proba)
 
-        # --- Generate SHAP values ---
-        explainer = shap.Explainer(model, features_df)
-        shap_values = explainer(features_df)
+        # # --- Generate SHAP values ---
+        # explainer = shap.Explainer(model, features_df)
+        # shap_values = explainer(features_df)
 
-        # Save waterfall plot
-        shap_plot_path = os.path.join(app.root_path, "static", "shap_plot.png")
-        plt.figure(figsize=(15, 6))
-        shap.plots.waterfall(shap_values[0], show=False)
+        # # Save waterfall plot
+        # shap_plot_path = os.path.join(app.root_path, "static", "shap_plot.png")
+        # plt.figure(figsize=(15, 6))
+        # shap.plots.waterfall(shap_values[0], show=False)
+        # plt.tight_layout()
+        # plt.savefig(shap_plot_path)
+        # plt.close()
+
+        # --- Generate SHAP values ---
+        # explainer = shap.Explainer(model, features_df)
+        # shap_values = explainer(features_df)
+        explainer = shap.TreeExplainer(model)
+        shap_values = explainer.shap_values(features_df)
+
+
+        # --- Prepare data for cleaner plot ---
+        # shap_df = pd.DataFrame({
+        #     'Feature': features_df.columns,
+        #     'SHAP Value': shap_values.values[0],
+        #     'Feature Value': features_df.iloc[0].values
+        # })
+        shap_df = pd.DataFrame({
+            'Feature': features_df.columns,
+            'SHAP Value': shap_values[0],
+            'Feature Value': features_df.iloc[0].values
+        })
+
+
+        # Replace technical names with readable ones
+        feature_labels = {
+            'Gender': 'Gender (Male=1)',
+            'Married': 'Married (Yes=1)',
+            'Self_Employed': 'Self Employed (Yes=1)',
+            'Dependents': 'Number of Dependents',
+            'ApplicantIncome': 'Applicant Income',
+            'CoapplicantIncome': 'Co-applicant Income',
+            'LoanAmount': 'Loan Amount',
+            'Loan_Amount_Term': 'Loan Term (Days)',
+            'Credit_History': 'Credit History (1=Good)',
+            'Education_Not Graduate': 'Not Graduate',
+            'Property_Area_Semiurban': 'Semiurban Property',
+            'Property_Area_Urban': 'Urban Property'
+        }
+
+        shap_df['Feature'] = shap_df['Feature'].map(feature_labels)
+        shap_df = shap_df.reindex(shap_df['SHAP Value'].abs().sort_values(ascending=False).index)
+        shap_df = shap_df.head(8)  # top 8 contributing features
+
+        # --- Create custom horizontal bar chart ---
+        plt.figure(figsize=(10, 6))
+        colors = ['#28a745' if v > 0 else '#dc3545' for v in shap_df['SHAP Value']]
+        plt.barh(shap_df['Feature'], shap_df['SHAP Value'], color=colors)
+        plt.xlabel("Impact on Loan Approval Prediction")
+        plt.title("Top Factors Influencing This Decision")
+        plt.gca().invert_yaxis()  # top = strongest contributor
+        plt.grid(alpha=0.3, linestyle='--')
         plt.tight_layout()
+        plt.draw()
+
+        # Save plot
+        shap_plot_path = os.path.join(app.root_path, "static", "shap_plot.png")
         plt.savefig(shap_plot_path)
         plt.close()
+
 
         # --- Phase 1.2: Probability-based decision messaging ---
         approval_prob = proba[1]  # Probability of approval
