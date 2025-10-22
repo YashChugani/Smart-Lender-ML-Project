@@ -2,6 +2,16 @@
 
 Smart Lender is an Machine Learning based web application that predicts whether a loan application is likely to be approved or rejected based on user-inputted financial and demographic details. It combines machine learning with a sleek user interface to provide real-time, reliable insights for applicants and lenders alike.
 
+> ⚙️ **Update (October 2025): Advanced Version Released**
+>
+> A new and improved version of Smart Lender has been developed individually by **Yash Chugani** in the `advanced-models` branch.
+>  
+> 🔹 Features include an upgraded **CatBoost model**, interactive **SHAP explainability**, color-coded confidence visualization, and refined UI.  
+>  
+> 👉 [View the advanced version here](https://github.com/YashChugani/Smart-Lender-ML-Project/tree/advanced-models)
+>
+> *(The main branch continues to represent the original team project.)*
+
 
 ## 🔗 Website Link
 
