@@ -2,6 +2,7 @@
 
 Smart Lender is an Machine Learning based web application that predicts whether a loan application is likely to be approved or rejected based on user-inputted financial and demographic details. It combines machine learning with a sleek user interface to provide real-time, reliable insights for applicants and lenders alike.
 
+---
 
 ## 🔗 Website Link
 
@@ -9,78 +10,118 @@ Smart Lender is an Machine Learning based web application that predicts whether 
 
 ⚠️ Note: Website may take 50–60 seconds to load on the first request as it’s hosted on Render’s free tier.
 
+---
 
-## 🎥 Demonstration Video Link
+## 🔄 Evolution of Smart Lender
 
-**[![Watch the Smart Lender Demo](https://img.youtube.com/vi/IxInFLzu038/0.jpg)](https://youtu.be/IxInFLzu038)**
+Smart Lender has evolved over two major stages:
 
-Click the image above or **[watch directly on YouTube](https://youtu.be/IxInFLzu038)**.
+### **1️⃣ Initial Release (Main Branch)**
+- Built collaboratively using **Random Forest Classifier**
+- Delivered reliable predictions with strong accuracy and F1 score
+- Implemented via Flask with a clean HTML/CSS frontend
+- Hosted on **Render** (Free tier)
+- Focused on demonstrating core ML workflow and end-to-end deployment
 
+### **2️⃣ Advanced Version (Advanced-Models Branch)**
+- Independently developed and enhanced by **Yash Chugani**
+- Upgraded model to **CatBoostClassifier** for better handling of categorical variables and improved accuracy
+- Added **SHAP Explainability Visualizations** (feature contribution charts)
+- Integrated **Dynamic Confidence Visualization** with color-coded results:
+  - 🟢 Green for High Confidence (Approved)
+  - 🔴 Red for High Confidence (Rejected)
+  - 🟠 Orange for Borderline (Review Required)
+- Improved UI for prediction results and model transparency
+- Streamlined project structure for direct deployability
 
-## 🔍 Features
+---
 
-- Machine Learning prediction using Random Forest
-- Clean, responsive HTML/CSS frontend with JS validation
-- Flask-based backend integration
-- Dynamic result display for approved or rejected applications
-- Consistent and user-friendly interface
+## 🔍 Key Features
 
+- Real-time **Loan Approval Prediction**
+- Dual-model support: Random Forest (baseline) and CatBoost (advanced)
+- **Explainable AI (XAI)** integration using SHAP
+- Color-coded **Confidence Badges** for user clarity
+- Responsive **Flask-based Web Interface**
+- Simple yet modern **UI/UX** with visual feedback
+- Modular project structure for easy extension and retraining
 
-## 🧠 Model Information
+---
 
-The application uses a **Random Forest Classifier**, chosen for its:
+## 🧠 Model Details
 
-- Strong performance in both accuracy and F1 score
-- Robustness to overfitting
-- Ability to handle both categorical and numerical features
-- High interpretability for business decision making
+### 🎯 Earlier Version – Random Forest
+- **Algorithm:** RandomForestClassifier (Scikit-learn)
+- **Performance:**
+  - F1 Score: **0.8221**
+  - Accuracy: **0.8125**
+  - Cross-validation Accuracy: **0.8107**
+- **Strengths:**
+  - Robust, simple, and interpretable
+  - Handles both numeric and categorical data well
 
-> Final Model Stats:  
-> - F1 Score: **0.8221**  
-> - Accuracy: **0.8125**  
-> - Cross-validation Accuracy: **0.8107**  
+### 🚀 Advanced Version – CatBoost
+- **Algorithm:** CatBoostClassifier
+- **Advantages:**
+  - Handles categorical features natively
+  - Faster convergence and better generalization
+  - Built-in interpretability (SHAP-compatible)
+- **Additions:**
+  - SHAP feature importance and contribution plots
+  - Enhanced feature scaling and encoding consistency
+  - Visualization improvements for end-user clarity
 
+---
 
 ## 🛠️ Tech Stack
 
-- **Frontend**: HTML, CSS (modern minimal design), JavaScript
-- **Backend**: Python Flask
-- **ML Libraries**: Scikit-learn, NumPy, Pandas
-- **Model**: RandomForestClassifier with Hyperparameter Tuning
-- **Deployment**: Runs locally via Flask, hosted using like Render
+- **Frontend:** HTML, CSS (modern minimal design), JavaScript  
+- **Backend:** Python Flask  
+- **ML Libraries:** Scikit-learn, CatBoost, NumPy, Pandas, SHAP, Matplotlib  
+- **Model Variants:**
+  - `final_model.pkl` → Random Forest (baseline)
+  - `final_model_advanced.pkl` → CatBoost (enhanced)
+- **Deployment:** Flask + Render (Procfile-based configuration)
 
+---
 
 ## 📁 Project Structure
 
 ```
-5. Project Executable Files/
+Smart-Lender-ML-Project/
 │
+├── LICENSE
+├── README.md
+│
+└── 5. Project Executable Files/
+├── Procfile
+├── requirements.txt
+├── venv/
 ├── app/
-│   ├── app.py                # Flask backend
-│   ├── templates/
-│   │   ├── index.html        # Homepage
-│   │   ├── form.html         # User form
-│   │   └── submit.html       # Prediction result page
-│   ├── static/
-│   │   ├── styles.css        # Global styling
-│   │   └── assets/           # Images (logo, icons, etc.)
+│ ├── app.py         # Flask backend
+│ ├── templates/
+│ │ ├── index.html   # Homepage
+│ │ ├── form.html    # User form page
+│ │ └── submit.html  # Result page with SHAP explainability
+│ ├── static/
+│ │ ├── styles.css   # Shared CSS styles
+│ │ └── assets/      # Images and icons
 │
 ├── model/
-│   ├── random_forest_model.pkl   # Saved model
-│   └── scaler.pkl                # Saved scaler
+│ ├── final_model.pkl   # Random Forest (original)
+│ ├── scaler.pkl        # Scaler for base model
+│ ├── final_model_advanced.pkl   # CatBoost (advanced)
+│ ├── scaler_advanced.pkl        # Scaler for advanced model
+│ └── feature_cols.pkl           # Stored feature order
 │
-├── src/
-│   └── train_model.py        # Model training and tuning
-│
-|
-|__ notebooks/
-|     └── eda.ipynb        # Data visualization and analysis
-|
-|
-|___ requirements.txt         # Liraries required before execution
-|
-|
-└── README.md
+├── data/               # Dataset used
+├── notebooks/          # Jupyter notebooks (EDA, analysis)
+├── src/                # Model training and tuning scripts
+├── explainability/     # SHAP plots and visual outputs
+├── explainability_v1/
+├── explainability_v2/
+├── catboost_info/      # CatBoost training logs
+└── training_logs/      # Experiment logs
 ```
 
 
@@ -88,8 +129,8 @@ The application uses a **Random Forest Classifier**, chosen for its:
 
 1. **Clone the repository**:
    ```bash
-   git clone `https://github.com/YashChugani/Smart-Lender-ML-Project`
-   cd Project/app
+   git clone https://github.com/YashChugani/Smart-Lender-ML-Project
+   cd "Smart-Lender-ML-Project/5. Project Executable Files"
    ```
 
 2. **Create virtual environment**:
@@ -124,32 +165,37 @@ The application uses a **Random Forest Classifier**, chosen for its:
 - Credit History
 - Property Area
 
+---
+
+## 📊 Explainability (SHAP Integration)
+
+The advanced model provides feature contribution analysis using SHAP values:
+- Red bars → Push the prediction towards Approval
+- Blue bars → Push the prediction towards Rejection
+- The longer the bar, the stronger the influence of that feature
+- The “Prediction Explanation” plot on the result page helps users understand why the model made a certain decision
+This promotes transparency and trustworthiness in ML predictions.
+
+---
 
 ## 📌 Notes
 
-- The ML model uses one-hot encoding and scaling for preprocessing.
-- Make sure model files (`.pkl`) are in the correct path (`../model/` relative to app.py).
-- Static assets and CSS are shared across all pages.
+- The web app dynamically switches between baseline and advanced models.
+- SHAP plots are generated per prediction and displayed on the results page.
+- Ensure model .pkl and scaler files are correctly located inside the model/ folder.
+- The project is structured for easy deployment on Render using the included Procfile.
 
+---
 
 ## 📄 License
 
 This project is for educational purposes only and protected under MIT License.
+© 2025 Yash Chugani. All rights reserved.
 
-© All rights reserved by the contributors. 
+Logos, datasets, and external references belong to their respective owners.
 
-Logos, trademarks, or external datasets referenced belong to their respective owners.
+---
 
-🛠 This project was developed under the Machine Learning course by SmartBridge.
-
-
-## 👥 Project Contributors
-
-**Team Lead:**
+## 👤 Author
+**Developed and Enhanced by:**
 Yash Chugani   *[GitHub](https://github.com/YashChugani) • [LinkedIn](https://www.linkedin.com/in/yash-chugani)*
-
-**Other Team Members:**
-
-Aashish Kumar Mandhyani   *[GitHub](https://github.com/Ashflames11) • [LinkedIn](https://www.linkedin.com/in/aashish-mandhyani-2394b5261)*
-
-Yash Dharad   *[GitHub](https://github.com/yash050205) • [LinkedIn](https://www.linkedin.com/in/yash-dharad-49430928b)*
