@@ -50,26 +50,48 @@ Smart Lender has evolved over two major stages:
 
 ## 🧠 Model Details
 
+### 📊 Model Evolution & Performance Comparison
+
+| Model | F1 Score | Accuracy | AUC (ROC) | CV AUC Mean | Remarks |
+|-------|-----------|-----------|------------|--------------|----------|
+| **Random Forest (Baseline)** | 0.8221 | 0.8125 | 0.8107 | — | Baseline model used in the initial version |
+| **CatBoost (Advanced)** | 0.8216 | 0.8208 | **0.8938** | **0.9075** | Stronger generalization, faster training, and improved explainability |
+| **Voting Ensemble (XGBoost + LightGBM + CatBoost)** | 0.8216 | 0.8208 | 0.8902 | 0.8994 | Stable and consistent predictions with marginal gains |
+
+> The **CatBoost Classifier** was selected as the final advanced model due to its superior cross-validation AUC and robust performance across diverse data samples.
+
+---
+
 ### 🎯 Earlier Version – Random Forest
-- **Algorithm:** RandomForestClassifier (Scikit-learn)
+- **Algorithm:** `RandomForestClassifier` (Scikit-learn)  
 - **Performance:**
   - F1 Score: **0.8221**
   - Accuracy: **0.8125**
   - Cross-validation Accuracy: **0.8107**
 - **Strengths:**
   - Robust, simple, and interpretable
-  - Handles both numeric and categorical data well
+  - Handles both numeric and categorical data efficiently
+- **Limitations:**
+  - Slower inference on larger data
+  - Less explainable feature impact compared to modern gradient-boosted methods
+
+---
 
 ### 🚀 Advanced Version – CatBoost
-- **Algorithm:** CatBoostClassifier
+- **Algorithm:** `CatBoostClassifier`
+- **Performance Highlights:**
+  - F1 Score: **0.8216**
+  - Accuracy: **0.8208**
+  - ROC-AUC: **0.8938**
+  - CV AUC Mean: **0.9075**
 - **Advantages:**
-  - Handles categorical features natively
+  - Handles categorical features natively — no need for manual one-hot encoding
   - Faster convergence and better generalization
-  - Built-in interpretability (SHAP-compatible)
-- **Additions:**
-  - SHAP feature importance and contribution plots
-  - Enhanced feature scaling and encoding consistency
-  - Visualization improvements for end-user clarity
+  - Naturally compatible with **SHAP** for explainability
+- **Enhancements in Advanced Branch:**
+  - Integration of **SHAP feature contribution plots** for transparency
+  - Consistent preprocessing with saved `scaler_advanced.pkl` and `feature_cols.pkl`
+  - Improved result visualization and confidence indicators in the web UI
 
 ---
 
